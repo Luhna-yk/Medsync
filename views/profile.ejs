@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSync — Profile</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<%- include('partials/nav') %>
+
+<main class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Medical Profile</h1>
+      <p class="page-sub">Your info for the emergency public page</p>
+    </div>
+  </div>
+
+  <% if (message) { %>
+    <div class="toast"><%= message %></div>
+  <% } %>
+
+  <div class="profile-layout">
+    <!-- Edit Form -->
+    <div class="profile-form-card">
+      <h2>Edit Profile</h2>
+      <form action="/profile" method="POST" class="modal-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Full Name *</label>
+            <input type="text" name="name" required value="<%= profile?.name || '' %>" placeholder="Jane Doe">
+          </div>
+          <div class="form-group">
+            <label>Date of Birth</label>
+            <input type="text" name="dob" value="<%= profile?.dob || '' %>" placeholder="MM/DD/YYYY">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Blood Type</label>
+            <select name="bloodType">
+              <option value="">-- Select --</option>
+              <% ['A+','A-','B+','B-','AB+','AB-','O+','O-'].forEach(bt => { %>
+                <option value="<%= bt %>" <%=profile?.bloodType===bt?'selected':''%>><%= bt %></option>
+              <% }) %>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Emergency Contact Name</label>
+            <input type="text" name="emergency" value="<%= profile?.emergency || '' %>" placeholder="John Doe (Spouse)">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Emergency Contact Phone</label>
+          <input type="tel" name="phone" value="<%= profile?.phone || '' %>" placeholder="+1 555 000 0000">
+        </div>
+        <div class="form-group">
+          <label>Allergies (comma-separated)</label>
+          <textarea name="allergies" rows="2" placeholder="Penicillin, Peanuts, Latex..."><%= profile?.allergies || '' %></textarea>
+        </div>
+        <div class="form-group">
+          <label>Medical Conditions</label>
+          <textarea name="conditions" rows="2" placeholder="Type 2 Diabetes, Hypertension..."><%= profile?.conditions || '' %></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Save Profile</button>
+      </form>
+    </div>
+
+    <!-- Emergency Link Panel -->
+    <div class="emergency-link-card">
+      <h3>🆘 Emergency QR Access</h3>
+      <% if (profile) { %>
+        <p>Share this public link with first responders or add it to your medical ID:</p>
+        <div class="emergency-url-box">
+          <code>/emergency/<%= profile._id %></code>
+        </div>
+        <a href="/emergency/<%= profile._id %>" target="_blank" class="btn btn-emergency">
+          View Emergency Page ↗
+        </a>
+        <p class="muted small">This page is public — no login required.</p>
+      <% } else { %>
+        <p class="muted">Save your profile first to generate your emergency link.</p>
+      <% } %>
+    </div>
+  </div>
+</main>
+
+<script>
+const toast = document.querySelector('.toast');
+if (toast) setTimeout(() => toast.style.opacity = '0', 3000);
+</script>
+</body>
+</html>

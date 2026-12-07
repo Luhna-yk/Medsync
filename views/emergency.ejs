@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🚨 Emergency Medical Profile — MedSync</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body class="emergency-page">
+
+  <div class="emergency-header">
+    <div class="emergency-banner">
+      <span class="emergency-icon">🚨</span>
+      <div>
+        <strong>EMERGENCY MEDICAL PROFILE</strong>
+        <span>For use by medical personnel and first responders only</span>
+      </div>
+    </div>
+  </div>
+
+  <main class="container">
+    <% if (!profile) { %>
+      <div class="empty-state">
+        <div class="empty-icon">🆘</div>
+        <p>No emergency profile found for this ID.</p>
+      </div>
+    <% } else { %>
+
+    <div class="emergency-card">
+      <div class="emergency-name-row">
+        <h1 class="emergency-name"><%= profile.name %></h1>
+        <div class="blood-type-badge"><%= profile.bloodType || 'Unknown' %></div>
+      </div>
+
+      <% if (profile.dob) { %>
+        <p class="emergency-dob">Date of Birth: <strong><%= profile.dob %></strong></p>
+      <% } %>
+
+      <div class="emergency-grid">
+        <div class="emergency-section allergy-section">
+          <h3>⚠️ Allergies</h3>
+          <p><%= profile.allergies || 'None reported' %></p>
+        </div>
+
+        <div class="emergency-section">
+          <h3>🏥 Medical Conditions</h3>
+          <p><%= profile.conditions || 'None reported' %></p>
+        </div>
+
+        <div class="emergency-section contact-section">
+          <h3>📞 Emergency Contact</h3>
+          <p><strong><%= profile.emergency || 'Not provided' %></strong></p>
+          <% if (profile.phone) { %>
+            <a href="tel:<%= profile.phone %>" class="call-btn">📱 Call <%= profile.phone %></a>
+          <% } %>
+        </div>
+      </div>
+    </div>
+
+    <!-- Medications List -->
+    <% if (meds.length > 0) { %>
+    <div class="emergency-meds-section">
+      <h2>💊 Current Medications</h2>
+      <div class="emergency-meds-grid">
+        <% meds.forEach(m => { %>
+        <div class="emergency-med-row">
+          <span class="em-name"><%= m.name %></span>
+          <span class="em-dosage"><%= m.dosage %></span>
+          <span class="em-freq"><%= m.frequency %></span>
+          <span class="em-type"><%= m.type %></span>
+        </div>
+        <% }) %>
+      </div>
+    </div>
+    <% } %>
+
+    <p class="emergency-footer">
+      Profile managed via MedSync · Last updated: <%= profile.updatedAt.toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}) %>
+    </p>
+
+    <% } %>
+  </main>
+
+</body>
+</html>

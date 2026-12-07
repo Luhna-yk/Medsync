@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSync — FDA Lookup</title>
+  <link rel="stylesheet" href="/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<%- include('partials/nav') %>
+
+<main class="container">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">FDA Drug Lookup</h1>
+      <p class="page-sub">Search the OpenFDA database for dosage, warnings & side effects</p>
+    </div>
+  </div>
+
+  <!-- Search Form -->
+  <div class="fda-search-box">
+    <form action="/fda" method="GET" class="search-form">
+      <input
+        type="text"
+        name="q"
+        value="<%= query %>"
+        placeholder="Enter brand or generic name (e.g. Tylenol, Ibuprofen)..."
+        class="search-input"
+        autofocus
+      >
+      <button type="submit" class="btn btn-primary">Search FDA</button>
+    </form>
+    <p class="search-hint">Data sourced from the <a href="https://open.fda.gov/" target="_blank">OpenFDA Drug Label API</a></p>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert-error"><%= error %></div>
+  <% } %>
+
+  <% if (result) { %>
+  <div class="fda-result">
+    <div class="fda-result-header">
+      <div>
+        <h2 class="fda-drug-name"><%= result.name %></h2>
+        <p class="fda-generic">Generic: <strong><%= result.generic %></strong> · Mfr: <%= result.manufacturer %></p>
+      </div>
+      <span class="fda-badge">FDA Verified</span>
+    </div>
+
+    <div class="fda-grid">
+      <div class="fda-section">
+        <h4>🎯 Purpose / Indications</h4>
+        <p><%= result.purpose.substring(0, 600) %><%= result.purpose.length > 600 ? '...' : '' %></p>
+      </div>
+
+      <div class="fda-section">
+        <h4>💊 Dosage & Administration</h4>
+        <p><%= result.dosage.substring(0, 600) %><%= result.dosage.length > 600 ? '...' : '' %></p>
+      </div>
+
+      <div class="fda-section fda-warning">
+        <h4>⚠️ Warnings</h4>
+        <p><%= result.warnings.substring(0, 600) %><%= result.warnings.length > 600 ? '...' : '' %></p>
+      </div>
+
+      <div class="fda-section">
+        <h4>😟 Adverse Reactions / Side Effects</h4>
+        <p><%= result.sideEffects.substring(0, 600) %><%= result.sideEffects.length > 600 ? '...' : '' %></p>
+      </div>
+
+      <% if (result.interactions !== 'Not available') { %>
+      <div class="fda-section fda-interactions">
+        <h4>🔗 Drug Interactions</h4>
+        <p><%= result.interactions.substring(0, 400) %><%= result.interactions.length > 400 ? '...' : '' %></p>
+      </div>
+      <% } %>
+    </div>
+
+    <p class="fda-disclaimer">
+      ⚕️ This information is for reference only. Always consult your healthcare provider or pharmacist.
+    </p>
+  </div>
+  <% } %>
+
+  <% if (!result && !error && query) { %>
+    <div class="fda-loading">Searching FDA database…</div>
+  <% } %>
+
+  <% if (!query) { %>
+  <div class="fda-examples">
+    <p class="muted">Try searching for:</p>
+    <div class="example-pills">
+      <% ['Aspirin','Metformin','Lisinopril','Ibuprofen','Atorvastatin','Amoxicillin'].forEach(n => { %>
+        <a href="/fda?q=<%= n %>" class="example-pill"><%= n %></a>
+      <% }) %>
+    </div>
+  </div>
+  <% } %>
+</main>
+</body>
+</html>

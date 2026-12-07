@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MedSync — Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap"
+    rel="stylesheet">
+</head>
+
+<body>
+
+  <%- include('partials/nav') %>
+
+    <main class="container">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Dashboard</h1>
+          <p class="page-sub">Your medications at a glance</p>
+        </div>
+        <button class="btn btn-primary" onclick="toggleModal('addMedModal')">+ Add Medication</button>
+      </div>
+
+      <% if (message) { %>
+        <div class="toast">
+          <%= message %>
+        </div>
+        <% } %>
+
+          <!-- Stats Bar -->
+          <div class="stats-bar">
+            <div class="stat-card">
+              <span class="stat-num">
+                <%= meds.length %>
+              </span>
+              <span class="stat-label">Total Medications</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num">
+                <%= meds.filter(m=> m.lowStock).length %>
+              </span>
+              <span class="stat-label">Low Stock Alerts</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-num">
+                <%= appts.length %>
+              </span>
+              <span class="stat-label">Upcoming Appts</span>
+            </div>
+          </div>
+
+          <!-- Medication Grid -->
+          <section class="section">
+            <h2 class="section-title">Medications</h2>
+            <% if (meds.length===0) { %>
+              <div class="empty-state">
+                <div class="empty-icon">💊</div>
+                <p>No medications yet. Add your first one!</p>
+              </div>
+              <% } else { %>
+                <div class="med-grid">
+                  <% meds.forEach(med=> { %>
+                    <div class="med-card" style="--accent: <%= med.color %>">
+                      <div class="med-card-top">
+                        <div class="med-dot" style="background:<%= med.color %>"></div>
+                        <span class="med-type-badge">
+                          <%= med.type %>
+                        </span>
+                      </div>
+                      <h3 class="med-name">
+                        <%= med.name %>
+                      </h3>
+                      <p class="med-dosage">
+                        <%= med.dosage %> · <%= med.frequency %>
+                      </p>
+                      <% if (med.notes) { %>
+                        <p class="med-notes">
+                          <%= med.notes %>
+                        </p>
+                        <% } %>
+
+                          <!-- Refill Tracker -->
+                          <div class="refill-tracker">
+                            <div class="refill-label">
+                              <span>Stock</span>
+                              <span class="<%= med.lowStock ? 'low-stock-text' : '' %>">
+                                <%= med.stock %> / <%= med.maxStock %>
+                                    <%= med.lowStock ? '⚠️ Low' : '' %>
+                              </span>
+                            </div>
+                            <progress class="stock-bar <%= med.lowStock ? 'low' : '' %>" value="<%= med.pct %>"
+                              max="100"></progress>
+                          </div>
+
+                          <form action="/medications/<%= med._id %>/delete" method="POST" class="delete-form">
+                            <button type="submit" class="btn-delete"
+                              onclick="return confirm('Remove <%= med.name %>?')">Remove</button>
+                          </form>
+                    </div>
+                    <% }) %>
+                </div>
+                <% } %>
+          </section>
+
+          <!-- Upcoming Appointments Preview -->
+          <section class="section">
+            <div class="section-header">
+              <h2 class="section-title">Upcoming Appointments</h2>
+              <a href="/appointments" class="link-subtle">View all →</a>
+            </div>
+            <% if (appts.length===0) { %>
+              <p class="muted">No upcoming appointments. <a href="/appointments">Add one</a>.</p>
+              <% } else { %>
+                <div class="appt-list">
+                  <% appts.forEach(a=> { %>
+                    <div class="appt-row">
+                      <div class="appt-date-badge">
+                        <span class="appt-day">
+                          <%= new Date(a.date).toLocaleDateString('en-US',{day:'2-digit'}) %>
+                        </span>
+                        <span class="appt-month">
+                          <%= new Date(a.date).toLocaleDateString('en-US',{month:'short'}) %>
+                        </span>
+                      </div>
+                      <div class="appt-info">
+                        <strong>
+                          <%= a.title %>
+                        </strong>
+                        <span>Dr. <%= a.doctor %></span>
+                      </div>
+                    </div>
+                    <% }) %>
+                </div>
+                <% } %>
+          </section>
+    </main>
+
+    <!-- Add Medication Modal -->
+    <div id="addMedModal" class="modal-overlay" style="display:none">
+      <div class="modal">
+        <div class="modal-header">
+          <h3>Add Medication</h3>
+          <button class="modal-close" onclick="toggleModal('addMedModal')">✕</button>
+        </div>
+        <form action="/medications" method="POST" class="modal-form">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Medication Name *</label>
+              <input type="text" name="name" required placeholder="e.g. Lisinopril">
+            </div>
+            <div class="form-group">
+              <label>Type</label>
+              <select name="type">
+                <option value="tablet">Tablet</option>
+                <option value="capsule">Capsule</option>
+                <option value="liquid">Liquid</option>
+                <option value="injection">Injection</option>
+                <option value="topical">Topical</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Dosage *</label>
+              <input type="text" name="dosage" required placeholder="e.g. 10mg">
+            </div>
+            <div class="form-group">
+              <label>Frequency *</label>
+              <input type="text" name="frequency" required placeholder="e.g. Once daily">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Current Stock *</label>
+              <input type="number" name="stock" required min="0" placeholder="30">
+            </div>
+            <div class="form-group">
+              <label>Max / Refill Amount *</label>
+              <input type="number" name="maxStock" required min="1" placeholder="90">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label>Card Color</label>
+              <input type="color" name="color" value="#4A90D9">
+            </div>
+            <div class="form-group">
+              <label>Notes</label>
+              <input type="text" name="notes" placeholder="Take with food...">
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">Add Medication</button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      function toggleModal(id) {
+        const m = document.getElementById(id);
+        m.style.display = m.style.display === 'none' ? 'flex' : 'none';
+      }
+      // Auto-hide toast
+      const toast = document.querySelector('.toast');
+      if (toast) setTimeout(() => toast.style.opacity = '0', 3000);
+    </script>
+
+</body>
+
+</html>
